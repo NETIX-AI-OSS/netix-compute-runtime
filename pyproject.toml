@@ -20,3 +20,7 @@ netix-runtime-supervisor = "runtime.host_manager.supervisor:main"
 
 [tool.setuptools.packages.find]
 include = ["netix_compute_runtime*", "runtime.host_manager*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "runtime/host_manager"]
+pythonpath = [".", "runtime/host_manager"]
