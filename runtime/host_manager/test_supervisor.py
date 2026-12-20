@@ -103,9 +103,20 @@ while True: time.sleep(0.1)
     def test_sigint_cancels_waiting_admission(self):
         manager = Manager(self.directory, Capacity(100, 80, True))
         with manager.acquire(Request(0, 80), owner="held"):
+            # An unlocked lease file is swept on the supervisor's first admission
+            # check in Manager._live(), proving its signal handlers are installed
+            # and it has entered the waiting-admission loop before we send SIGINT.
+            probe = self.directory / "lease-probe.json"
+            probe.touch(mode=0o600)
             process = subprocess.Popen(self.command("raise SystemExit(19)"))
             try:
-                time.sleep(0.2)
+                deadline = time.monotonic() + 5
+                while probe.exists():
+                    if process.poll() is not None:
+                        self.fail(f"supervisor exited before waiting for admission: {process.returncode}")
+                    if time.monotonic() > deadline:
+                        self.fail("supervisor did not enter waiting admission")
+                    time.sleep(0.02)
                 process.send_signal(signal.SIGINT)
                 self.assertEqual(process.wait(5), 130)
             finally:
