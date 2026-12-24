@@ -72,7 +72,7 @@ python -I -m unittest discover -s tests
 ```
 
 CI scans secrets, tests the installed wheel and builds a model-free image on
-GitHub-hosted runners. Main/tag builds publish attested artifacts; releases do not
+self-hosted runners. Main/tag builds publish attested artifacts; releases do not
 deploy to devices. Read the [public release audit](docs/PUBLIC_RELEASE_AUDIT.md),
 [license](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and
 [contribution guide](CONTRIBUTING.md).
