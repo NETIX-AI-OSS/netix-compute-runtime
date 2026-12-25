@@ -77,6 +77,11 @@ jobs:
         with:
           python-version: '3.14'
           update-environment: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.12.19'
+          require-checksums: true
+          enable-cache: false
       - name: Exercise the wheel on each supported Python
         id: compatibility
         shell: bash
@@ -86,6 +91,7 @@ jobs:
           PY313: ${{ steps.py313.outputs.python-path }}
           PY314: ${{ steps.py314.outputs.python-path }}
         run: |
+          uv lock --check --python "$PY311"
           for interpreter in "$PY311" "$PY312" "$PY313" "$PY314"; do
             (
               # setup-python normally adds this to the job environment. Here
@@ -94,10 +100,10 @@ jobs:
               export LD_LIBRARY_PATH="$python_root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
               test_dir=$(mktemp -d "$RUNNER_TEMP/netix-runtime.XXXXXX")
               echo "::group::$("$interpreter" --version)"
-              "$interpreter" -m venv "$test_dir/venv"
+              uv venv --python "$interpreter" "$test_dir/venv"
               export PATH="$test_dir/venv/bin:$PATH"
-              python -m pip wheel --no-deps --wheel-dir "$test_dir/dist" .
-              python -m pip install --no-deps "$test_dir"/dist/*.whl
+              uv build --python "$interpreter" --wheel --out-dir "$test_dir/dist" .
+              uv pip install --python "$test_dir/venv/bin/python" --no-deps "$test_dir"/dist/*.whl
               python -I -m unittest discover -s tests
               python -m unittest discover -s runtime/host_manager -p 'test_*.py'
               netix-runtime-supervisor --help

@@ -12,7 +12,10 @@ WORKDIR /opt/netix
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY netix_compute_runtime ./netix_compute_runtime
 COPY runtime/host_manager ./runtime/host_manager
-RUN pip wheel --no-deps --wheel-dir /opt/netix/dist . && pip install --no-deps /opt/netix/dist/*.whl && rm -rf netix_compute_runtime runtime
+RUN --mount=from=ghcr.io/astral-sh/uv:0.12.19@sha256:04d046b13e60d6bcec73cbc5e1cad25d680dea90c8573340950a0ac2d1aef424,source=/uv,target=/usr/local/bin/uv \
+    uv build --wheel --out-dir /opt/netix/dist . \
+ && uv pip install --system --no-deps /opt/netix/dist/*.whl \
+ && rm -rf netix_compute_runtime runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER 1000:1000
 ENTRYPOINT ["netix-runtime-supervisor"]
