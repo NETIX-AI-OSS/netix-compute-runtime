@@ -20,8 +20,8 @@ The lease and exit code contract is in `runtime/host_manager/README.md`; the cli
 
 - `python -m unittest discover -s runtime/host_manager -p 'test_*.py'` runs the reservation and
   supervisor tests; run them on Linux.
-- `python -m pip wheel --no-deps --wheel-dir dist .` builds the wheel.
-- `python -m pip install --no-deps dist/*.whl` installs it; use a throwaway virtual environment.
+- `uv build --wheel --out-dir dist .` builds the wheel.
+- `uv pip install --no-deps dist/*.whl` installs it; use a throwaway virtual environment.
 - `python -I -m unittest discover -s tests` checks the installed wheel pulls in no model or web
   framework.
 

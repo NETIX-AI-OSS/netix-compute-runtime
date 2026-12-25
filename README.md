@@ -50,7 +50,9 @@ gh attestation verify netix_compute_runtime-0.1.0-py3-none-any.whl \
   --repo NETIX-AI-OSS/netix-compute-runtime \
   --source-digest 3d3c700c0c573c7e5ec9dca17fd9e69b0c6609e4 \
   --signer-workflow NETIX-AI-OSS/netix-compute-runtime/.github/workflows/runtime.yml
-python -m pip install ./netix_compute_runtime-0.1.0-py3-none-any.whl
+uv venv
+. .venv/bin/activate
+uv pip install ./netix_compute_runtime-0.1.0-py3-none-any.whl
 netix-runtime-supervisor --help
 ```
 
@@ -65,9 +67,11 @@ quotas against untrusted processes, schedule jobs, or establish model accuracy.
 See [supported platforms](docs/SUPPORTED_PLATFORMS.md) for qualification limits.
 
 ```sh
+uv venv
+. .venv/bin/activate
+uv build --wheel --out-dir dist .
+uv pip install --no-deps dist/*.whl
 python -m unittest discover -s runtime/host_manager -p 'test_*.py'
-python -m pip wheel --no-deps --wheel-dir dist .
-python -m pip install --no-deps dist/*.whl
 python -I -m unittest discover -s tests
 ```
 

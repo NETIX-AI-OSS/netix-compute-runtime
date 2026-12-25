@@ -37,7 +37,7 @@ Public (Apache-2.0) standard-library Python package plus a small C Vulkan probe.
 
 ## Verify
 - `python -m unittest discover -s runtime/host_manager -p 'test_*.py'` admission and supervisor tests (Linux only: `fcntl`, `/proc/meminfo`, process groups).
-- `python -m pip wheel --no-deps --wheel-dir dist . && python -m pip install --no-deps dist/*.whl && python -I -m unittest discover -s tests` boundary test against the installed wheel, in a throwaway venv.
+- `uv build --wheel --out-dir dist . && uv pip install --no-deps dist/*.whl && python -I -m unittest discover -s tests` boundary test against the installed wheel, in a throwaway venv.
 
 ## Do not flag
 - Colocated tests importing siblings top level (`from manager import ...`) and the matching `pythonpath` in `pyproject.toml`.
