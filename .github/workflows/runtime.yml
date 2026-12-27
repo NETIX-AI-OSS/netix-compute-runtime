@@ -16,7 +16,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       group: e2e-worker
-      labels: [build-only]
+      labels: [build-light, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +52,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       group: e2e-worker
-      labels: [build-only]
+      labels: [build-light, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -125,7 +125,7 @@ jobs:
     needs: [audit, tests]
     runs-on:
       group: e2e-worker
-      labels: [build-only, Linux, X64]
+      labels: [build-heavy, Linux, X64]
     permissions:
       contents: read
       packages: write
@@ -185,7 +185,7 @@ jobs:
     needs: [image]
     runs-on:
       group: e2e-worker
-      labels: [build-only, Linux, X64]
+      labels: [build-heavy, Linux, X64]
     permissions:
       contents: write
       id-token: write
