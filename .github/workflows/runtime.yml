@@ -47,6 +47,34 @@ jobs:
               assert not any(part in denied for part in path.parts), path
               assert path.suffix not in {'.safetensors', '.gguf', '.pt', '.pem', '.key'}, path
           PYTHON
+  quality:
+    # Fork pull requests never reach the self-hosted runners (CI-01).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on:
+      group: e2e-worker
+      labels: [build-light, X64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.12.19'
+          require-checksums: true
+          enable-cache: false
+      - name: Install dev dependencies
+        run: uv sync --locked --group dev
+      - name: Run ruff check
+        run: uv run ruff check .
+      - name: Run ruff format check
+        run: uv run ruff format --check .
+      - name: Run mypy
+        run: uv run mypy
+      - name: Run pytest
+        run: uv run pytest
   tests:
     # Fork pull requests never reach the self-hosted runners (CI-01).
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -122,7 +150,7 @@ jobs:
   image:
     # Fork pull requests never reach the self-hosted runners (CI-01).
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    needs: [audit, tests]
+    needs: [audit, quality, tests]
     runs-on:
       group: e2e-worker
       labels: [build-heavy, Linux, X64]

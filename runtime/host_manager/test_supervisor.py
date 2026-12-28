@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 # Resource lifetimes span setUp/tearDown or require kill-before-wait cleanup.
-# pylint: disable=consider-using-with
 import json
 import signal
 import subprocess

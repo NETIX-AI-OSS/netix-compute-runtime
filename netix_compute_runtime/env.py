@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Worker environment parsing without importing a web-service dependency."""
+
 import os
 
 
@@ -24,6 +25,7 @@ def env_bool(name, default=False):
         if value in ("false", "0", "no", "off"):
             return False
         return fallback
+
     fallback = default if isinstance(default, bool) else parse(default, False)
     return parse(env_str(name), fallback)
 
