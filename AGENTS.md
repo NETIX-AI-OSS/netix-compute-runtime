@@ -25,7 +25,9 @@ The lease and exit code contract is in `runtime/host_manager/README.md`; the cli
 - `python -I -m unittest discover -s tests` checks the installed wheel pulls in no model or web
   framework.
 
-CI has no linter or type checker.
+- `uv sync --group dev` installs dev tools (ruff, mypy, pytest).
+- `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` runs the
+  linter, formatter check, type checker, and test suite.
 
 ## Delivery workflow
 

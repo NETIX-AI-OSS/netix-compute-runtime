@@ -47,7 +47,6 @@ class RuntimeMemoryTests(unittest.TestCase):
             from supervisor import wait_runtime
 
         # Explicit finally cleanup verifies that the supervisor itself reaps the child.
-        # pylint: disable=consider-using-with
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=True)
         checks = []
 

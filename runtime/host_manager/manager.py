@@ -20,7 +20,7 @@ import uuid
 import weakref
 from pathlib import Path
 
-_LEASES = weakref.WeakSet()
+_LEASES: weakref.WeakSet[Lease] = weakref.WeakSet()
 
 
 def _close_inherited_leases():
@@ -65,7 +65,7 @@ class Cancelled(Exception):
 
 class Lease:
     def __init__(self, fd: int, token: str):
-        self.fd = fd
+        self.fd: int | None = fd
         self.token = token
         self.pid = os.getpid()
         # Fork children must not keep a dead parent's lease alive. Closing (not

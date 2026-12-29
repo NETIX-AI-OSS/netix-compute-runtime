@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
@@ -14,13 +15,18 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-try:
+if TYPE_CHECKING:
     from .manager import Cancelled, Capacity, Manager, Request
     from .memory import check_headroom
-except ImportError:
-    from manager import Cancelled, Capacity, Manager, Request
-    from memory import check_headroom
+else:
+    try:
+        from .manager import Cancelled, Capacity, Manager, Request
+        from .memory import check_headroom
+    except ImportError:
+        from manager import Cancelled, Capacity, Manager, Request
+        from memory import check_headroom
 
 
 def load_config(path):
@@ -45,10 +51,8 @@ def load_config(path):
 
 
 def signal_group(child, signum):
-    try:
+    with contextlib.suppress(ProcessLookupError):
         os.killpg(child.pid, signum)
-    except ProcessLookupError:
-        pass
 
 
 def wait_runtime(child, cancelled, grace, memory_check=None):

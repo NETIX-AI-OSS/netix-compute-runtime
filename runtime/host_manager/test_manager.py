@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import contextlib
 import fcntl
 import multiprocessing as mp
 import os
@@ -45,12 +46,10 @@ class ManagerTests(unittest.TestCase):
     def test_discrete_and_exclusivity(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = Manager(directory, Capacity(100, 80, False))
-            with manager.acquire(Request(90, 70), owner="foundry"):
-                with self.assertRaises(TimeoutError):
-                    manager.acquire(Request(0, 0, True), owner="training")
-            with manager.acquire(Request(0, 0, True), owner="training"):
-                with self.assertRaises(TimeoutError):
-                    manager.acquire(Request(0, 1), owner="vision")
+            with manager.acquire(Request(90, 70), owner="foundry"), self.assertRaises(TimeoutError):
+                manager.acquire(Request(0, 0, True), owner="training")
+            with manager.acquire(Request(0, 0, True), owner="training"), self.assertRaises(TimeoutError):
+                manager.acquire(Request(0, 1), owner="vision")
 
     def test_process_death_releases_kernel_fenced_lease(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -96,10 +95,8 @@ class ManagerTests(unittest.TestCase):
                     process.kill()
                 process.join()
                 if child_pid is not None:
-                    try:
+                    with contextlib.suppress(ProcessLookupError):
                         os.kill(child_pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
 
     def test_cancellation_while_waiting(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -147,9 +144,8 @@ class ManagerTests(unittest.TestCase):
     def test_exception_release_cancel_and_config_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = Manager(directory, Capacity(100, 80, True))
-            with self.assertRaises(RuntimeError):
-                with manager.acquire(Request(0, 80), owner="failing"):
-                    raise RuntimeError("inference failure")
+            with self.assertRaises(RuntimeError), manager.acquire(Request(0, 80), owner="failing"):
+                raise RuntimeError("inference failure")
             self.assertEqual(manager.snapshot(), [])
             event = threading.Event()
             event.set()
