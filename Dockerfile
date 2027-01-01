@@ -1,9 +1,9 @@
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS probe
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS probe
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libvulkan-dev && rm -rf /var/lib/apt/lists/*
 COPY native/device_probe.c /build/device_probe.c
 RUN gcc -Wall -Wextra -Werror /build/device_probe.c -lvulkan -o /build/netix-vulkan-device-probe
 
-FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017
 LABEL org.opencontainers.image.source="https://github.com/NETIX-AI-OSS/netix-compute-runtime"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 RUN apt-get update && apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers ca-certificates && rm -rf /var/lib/apt/lists/*
