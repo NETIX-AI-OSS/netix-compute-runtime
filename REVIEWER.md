@@ -10,7 +10,7 @@ Public (Apache-2.0) standard-library Python package plus a small C Vulkan probe.
 - `netix_compute_runtime/env.py` `env_str`/`env_bool`/`env_int`/`env_float`; `netix_compute_runtime/process.py` `wait_process`, `RuntimeCancelled`
 - `native/device_probe.c` built only in the `Dockerfile` image
 - Tests: `runtime/host_manager/test_*.py` (colocated, import siblings top level), `tests/test_public_boundary.py`
-- CI: `.github/workflows/runtime.yml` (gitleaks, boundary path check, wheel tests on Python 3.11 to 3.14, image build, attested publish on main and tags)
+- CI: `.github/workflows/runtime.yml` (gitleaks, boundary path check, wheel tests on Python 3.11 to 3.15, image build, attested publish on main and tags)
 
 ## Invariants
 - INV-1 Lease liveness is proven only by a held `fcntl.flock` on the `lease-<uuid>.json` file. No change may treat PID, timestamps or file age as liveness, or unlink a lease file whose lock is held. Why: a stale-looking but live reservation would be stolen and two workloads would share one GPU budget. Check: `rg -n "unlink|getmtime|kill\(.*0\)|pid" runtime/host_manager/manager.py`; `unlink` happens only after a successful non-blocking lock in `_live` or on the failed-create path.
@@ -37,7 +37,7 @@ Public (Apache-2.0) standard-library Python package plus a small C Vulkan probe.
 
 ## Verify
 - `python -m unittest discover -s runtime/host_manager -p 'test_*.py'` admission and supervisor tests (Linux only: `fcntl`, `/proc/meminfo`, process groups).
-- `uv build --wheel --out-dir dist . && uv pip install --no-deps dist/*.whl && python -I -m unittest discover -s tests` boundary test against the installed wheel, in a throwaway venv.
+- `uv build --wheel --clear --out-dir dist . && uv run --isolated --no-project --with dist/netix_compute_runtime-*.whl python -I -m unittest discover -s tests` boundary test against the built wheel, in a throwaway environment.
 
 ## Do not flag
 - Colocated tests importing siblings top level (`from manager import ...`) and the matching `pythonpath` in `pyproject.toml`.
