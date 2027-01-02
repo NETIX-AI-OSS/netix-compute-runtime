@@ -41,7 +41,7 @@ to a worker does not move its implementation or data into the public library.
 
 ## Get started
 
-Use Python 3.11-3.15 on Linux, with [uv](https://docs.astral.sh/uv/). Download and verify a release before installation:
+Use Python 3.15 or newer on Linux, with [uv](https://docs.astral.sh/uv/). Download and verify a release before installation:
 
 ```sh
 gh release download v0.2.0 --repo NETIX-AI-OSS/netix-compute-runtime \

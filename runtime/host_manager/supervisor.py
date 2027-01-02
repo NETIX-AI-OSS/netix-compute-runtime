@@ -64,7 +64,7 @@ def wait_runtime(child, cancelled, grace, memory_check=None):
             next_memory_check = time.monotonic() + 0.25
             try:
                 memory_check()
-            except (MemoryError, OSError, ValueError):
+            except MemoryError, OSError, ValueError:
                 memory_stopped = True
                 print("Host memory headroom unavailable; stopping supervised workload", file=sys.stderr)
                 cancelled.set()
@@ -138,7 +138,7 @@ def main(argv=None):
     except TimeoutError:
         print("GPU resource admission timed out", file=sys.stderr)
         return 75
-    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+    except ValueError, TypeError, KeyError, json.JSONDecodeError:
         print("Invalid or inconsistent host resource configuration", file=sys.stderr)
         return 64
     except OSError:

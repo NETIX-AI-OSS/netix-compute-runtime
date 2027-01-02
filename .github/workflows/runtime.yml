@@ -86,26 +86,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        id: py311
-        with:
-          python-version: '3.11'
-          update-environment: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        id: py312
-        with:
-          python-version: '3.12'
-          update-environment: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        id: py313
-        with:
-          python-version: '3.13'
-          update-environment: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        id: py314
-        with:
-          python-version: '3.14'
-          update-environment: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: py315
         with:
           python-version: '3.15'
@@ -115,42 +95,29 @@ jobs:
           version: '0.12.19'
           require-checksums: true
           enable-cache: false
-      - name: Exercise the wheel on each supported Python
-        id: compatibility
+      - name: Exercise the wheel
+        id: wheel
         shell: bash
         env:
-          PY311: ${{ steps.py311.outputs.python-path }}
-          PY312: ${{ steps.py312.outputs.python-path }}
-          PY313: ${{ steps.py313.outputs.python-path }}
-          PY314: ${{ steps.py314.outputs.python-path }}
           PY315: ${{ steps.py315.outputs.python-path }}
         run: |
-          for interpreter in "$PY311" "$PY312" "$PY313" "$PY314" "$PY315"; do
-            (
-              # setup-python normally adds this to the job environment. Here
-              # each interpreter gets its own library path and isolated environment.
-              python_root=$(dirname "$(dirname "$interpreter")")
-              export LD_LIBRARY_PATH="$python_root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-              test_dir=$(mktemp -d "$RUNNER_TEMP/netix-runtime.XXXXXX")
-              echo "::group::$("$interpreter" --version)"
-              uv lock --check --python "$interpreter"
-              uv build --python "$interpreter" --wheel --out-dir "$test_dir/dist" .
-              wheel=("$test_dir"/dist/*.whl)
-              with_wheel=(uv run --isolated --no-project --python "$interpreter" --with "${wheel[0]}")
-              "${with_wheel[@]}" python -I -m unittest discover -s tests
-              "${with_wheel[@]}" python -m unittest discover -s runtime/host_manager -p 'test_*.py'
-              "${with_wheel[@]}" netix-runtime-supervisor --help
-              if [[ "$interpreter" == "$PY315" ]]; then
-                printf 'wheel-dir=%s\n' "$test_dir/dist" >> "$GITHUB_OUTPUT"
-              fi
-              echo "::endgroup::"
-            )
-          done
+          # setup-python normally adds this to the job environment.
+          python_root=$(dirname "$(dirname "$PY315")")
+          export LD_LIBRARY_PATH="$python_root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          test_dir=$(mktemp -d "$RUNNER_TEMP/netix-runtime.XXXXXX")
+          uv lock --check --python "$PY315"
+          uv build --python "$PY315" --wheel --out-dir "$test_dir/dist" .
+          wheel=("$test_dir"/dist/*.whl)
+          with_wheel=(uv run --isolated --no-project --python "$PY315" --with "${wheel[0]}")
+          "${with_wheel[@]}" python -I -m unittest discover -s tests
+          "${with_wheel[@]}" python -m unittest discover -s runtime/host_manager -p 'test_*.py'
+          "${with_wheel[@]}" netix-runtime-supervisor --help
+          printf 'wheel-dir=%s\n' "$test_dir/dist" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: runtime-wheel
-          path: ${{ steps.compatibility.outputs.wheel-dir }}/*.whl
+          path: ${{ steps.wheel.outputs.wheel-dir }}/*.whl
           retention-days: 3
   image:
     # Fork pull requests never reach the self-hosted runners (CI-01).
